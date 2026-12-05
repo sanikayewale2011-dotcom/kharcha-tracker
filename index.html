@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paisa Track</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#0f0f1a;color:white;margin:0;padding-bottom:80px}
+.page{display:none;padding:18px}
+.page.active{display:block}
+.card{background:#1e1e32;padding:18px;border-radius:18px;margin-bottom:14px}
+input,select{width:100%;padding:13px;margin:7px 0;background:#2a2a45;color:white;border:1px solid #3a3a5a;border-radius:12px;font-size:15px;outline:none}
+.btn{width:100%;padding:14px;background:#FF6B6B;color:white;border:none;border-radius:12px;font-size:16px;font-weight:bold;margin-top:8px}
+.btn2{background:#2a2a45}
+.big-total{font-size:42px;color:#FFD93D;margin:5px 0}
+.item{background:#2a2a45;padding:13px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.del{background:#ff4757;color:white;border:none;padding:8px 10px;border-radius:8px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#1e1e32;display:flex;padding:10px;border-top:1px solid #333}
+.bottom button{flex:1;background:none;border:none;color:#aaa;font-size:14px;padding:12px}
+.bottom button.active{color:#FFD93D;font-weight:bold}
+.logo{font-size:60px;text-align:center;margin-top:30px}
+.small{color:#aaa;font-size:13px}
+.bar-row{margin:12px 0}
+.bar-bg{background:#2a2a45;height:22px;border-radius:10px;overflow:hidden;margin-top:5px}
+.bar-fill{height:100%;border-radius:10px;transition:width 0.5s}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 LOGIN -->
+<div id="page-login" class="page active">
+<div class="logo">💸</div>
+<h1 style="text-align:center">Paisa Track</h1>
+<p style="text-align:center" class="small">Tujha Paisa, Tujha Hishob</p>
+<div class="card">
+<input id="email" placeholder="Email Tak">
+<input id="pass" type="password" placeholder="Password Tak">
+<button class="btn" onclick="signup()">Naveen Account Banav</button>
+<button class="btn btn2" onclick="login()">Login Kar</button>
+</div>
+</div>
+
+<!-- PAGE 2 HOME -->
+<div id="page-home" class="page">
+<h1>Namaste 👋</h1>
+<p class="small" id="userEmail"></p>
+<div class="card" style="text-align:center;background:linear-gradient(135deg,#FF6B6B,#FFA502)">
+<p>Total Kharcha</p>
+<div class="big-total">₹<span id="total">0</span></div>
+</div>
+<div class="card">
+<h2>+ Navin Kharcha</h2>
+<input id="nav" placeholder="Kashavar? ex: Vada Pav">
+<input id="kimat" type="number" placeholder="Kiti Rupaye?">
+<select id="cat">
+<option>🍔 Jevan</option>
+<option>🚌 Pravas</option>
+<option>🛍️ Shopping</option>
+<option>📚 Abhyas</option>
+<option>🎮 Maja</option>
+<option>💡 Itar</option>
+</select>
+<button class="btn" onclick="add()">Add Kar +</button>
+</div>
+<div class="card"><h2>Joke 😂</h2><p id="joke">Loading...</p><button class="btn btn2" onclick="newJoke()">Navin Joke</button></div>
+<button class="btn btn2" onclick="logout()">Logout</button>
+</div>
+
+<!-- PAGE 3 HISTORY -->
+<div id="page-history" class="page">
+<h1>History 📋</h1>
+<div id="list"></div>
+</div>
+
+<!-- PAGE 4 CHART - NAVIN! -->
+<div id="page-chart" class="page">
+<h1>Chart 📊</h1>
+<p class="small">Kuthe Jast Kharcha Zala?</p>
+<div class="card">
+<div id="chartBox"></div>
+<p id="topCat" style="text-align:center;font-weight:bold;color:#FFD93D;margin-top:15px"></p>
+</div>
+<div class="card">
+<h2>Tip 💡</h2>
+<p id="tipText" class="small"></p>
+</div>
+</div>
+
+<div class="bottom" id="bottomNav" style="display:none">
+<button id="btn-home" class="active" onclick="showPage('home')">🏠 Home</button>
+<button id="btn-history" onclick="showPage('history')">📋 History</button>
+<button id="btn-chart" onclick="showPage('chart')">📊 Chart</button>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore, collection, addDoc, onSnapshot, query, where, deleteDoc, doc} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyBFeIBe5P6mV1oaolKQ-EfmE6W4tAWXFsA", authDomain: "expense-tracker-cloud-d7415.firebaseapp.com", projectId: "expense-tracker-cloud-d7415", storageBucket: "expense-tracker-cloud-d7415.firebasestorage.app", messagingSenderId: "1049521643542", appId: "1:1049521643542:web:57425ce31e1552ef12d537", measurementId: "G-R46RNZEP58" };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+window.showPage = (p)=>{
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  ['home','history','chart'].forEach(k=>document.getElementById('btn-'+k).classList.toggle('active', p===k));
+  window.scrollTo(0,0);
+}
+window.signup = async()=>{ try{ await createUserWithEmailAndPassword(auth, email.value, pass.value); alert("Account Banla!"); }catch(e){ alert(e.message) } }
+window.login = async()=>{ try{ await signInWithEmailAndPassword(auth, email.value, pass.value); }catch(e){ alert(e.message) } }
+window.logout = ()=> signOut(auth);
+onAuthStateChanged(auth, (user)=>{
+  if(user){ document.getElementById('page-login').classList.remove('active'); document.getElementById('bottomNav').style.display='flex'; showPage('home'); userEmail.innerText = "Logged in: "+user.email; loadData(user.uid); }
+  else { document.getElementById('bottomNav').style.display='none'; document.querySelectorAll('.page').forEach(e=>e.classList.remove('active')); document.getElementById('page-login').classList.add('active'); }
+});
+window.add = async()=>{ const user = auth.currentUser; if(!user || !nav.value) return alert("Nav Tak!"); await addDoc(collection(db,"kharcha"), {nav: nav.value, kimat: Number(kimat.value), cat: cat.value, date: new Date().toLocaleDateString('en-IN'), uid: user.uid}); nav.value=""; kimat.value=""; alert("Add Zala!"); showPage('history'); }
+window.delExpense = async(id)=>{ if(confirm("Delete Karu?")) await deleteDoc(doc(db,"kharcha",id)); }
+const colors = {"🍔 Jevan":"#FF6B6B","🚌 Pravas":"#4ECDC4","🛍️ Shopping":"#FFD93D","📚 Abhyas":"#6C5CE7","🎮 Maja":"#00B894","💡 Itar":"#636E72"};
+function loadData(uid){ onSnapshot(query(collection(db,"kharcha"), where("uid","==",uid)), (snap)=>{ let t=0, h="", cats={}; snap.forEach(d=>{ let x=d.data(); t+=x.kimat; cats[x.cat]=(cats[x.cat]||0)+x.kimat; h+=`<div class="item"><div><b>${x.nav}</b><br><span class="small">${x.cat} • ${x.date||''}</span></div><div style="display:flex;gap:8px;align-items:center"><b>₹${x.kimat}</b><button class="del" onclick="delExpense('${d.id}')">🗑️</button></div></div>` }); total.innerText=t; list.innerHTML=h || "<p class='small'>Ajun Kahi Nahi</p>";
+let max=1; for(let k in cats) if(cats[k]>max) max=cats[k];
+let ch=""; let top="", topVal=0;
+for(let k in cats){ if(cats[k]>topVal){topVal=cats[k]; top=k;} let pct=Math.round(cats[k]/max*100); ch+=`<div class="bar-row"><div style="display:flex;justify-content:space-between"><span>${k}</span><b>₹${cats[k]}</b></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${colors[k]||'#FF6B6B'}"></div></div></div>`; }
+chartBox.innerHTML = ch || "<p class='small'>Ajun Data Nahi, Kharcha Add Kar</p>";
+if(top){ topCat.innerText = `Saglyat Jast Kharcha: ${top} - ₹${topVal}`; tipText.innerText = `${top} var thoda kami kharcha kar, bachvat vadhil! 💰`; }
+}); }
+window.newJoke = ()=>{ fetch("https://v2.jokeapi.dev/joke/Any?type=single").then(r=>r.json()).then(d=>{ joke.innerText = d.joke; }); }
+newJoke();
+</script>
+</body>
+</html>
