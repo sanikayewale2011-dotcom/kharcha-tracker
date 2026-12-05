@@ -5,98 +5,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kharcha Tracker - Cloud</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:#f1f5f9;padding:15px}
-.card{background:#fff;border-radius:16px;padding:20px;max-width:420px;margin:0 auto;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-h2{text-align:center;margin-bottom:5px}
-p.sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:18px}
-input,select{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;outline:none}
-button{width:100%;padding:13px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer}
-button.green{background:#16a34a}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.budget{background:#4f46e5;color:#fff;padding:16px;border-radius:14px;text-align:center;margin-bottom:15px}
-.budget h1{font-size:28px}
-.row{display:flex;gap:10px;margin:12px 0}
-.box{flex:1;background:#f8fafc;padding:10px;border-radius:12px;text-align:center}
-.box b{display:block;font-size:18px}
-.item{display:flex;justify-content:space-between;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:8px}
-.link{text-align:center;margin-top:12px;color:#4f46e5;cursor:pointer;font-size:14px}
-.hidden{display:none}
-.badge{background:#dcfce7;color:#16a34a;padding:3px 8px;border-radius:20px;font-size:11px}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+  body{background:#f2f4f8;padding:15px}
+  .card{background:white;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+  h2{margin-bottom:10px}
+  input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px;outline:none}
+  button{width:100%;padding:12px;border:none;border-radius:10px;background:#6c5ce7;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:6px}
+  button:active{transform:scale(0.98)}
+  .flex{display:flex;gap:10px}
+  .flex div{flex:1;text-align:center;padding:12px;border-radius:12px}
+  .budget{background:#dfe6e9}.spent{background:#fab1a0}.left{background:#55efc4}
+  .item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee}
+  .del{background:#ff7675;width:35px;padding:5px;border-radius:8px}
+  #mainApp{display:none}
+  #loginPage{display:block}
 </style>
 </head>
 <body>
 
 <!-- LOGIN -->
 <div id="loginPage" class="card">
-<h2>🔐 Welcome Back</h2>
-<p class="sub">Kharcha Tracker - Cloud App</p>
-<input id="loginEmail" placeholder="Email - test@gmail.com">
-<input id="loginPass" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<p class="link" onclick="showSignup()">New user? Create Account</p>
-<p style="text-align:center;font-size:12px;color:#94a3b8;margin-top:10px">Demo Login: test@gmail.com / 123456</p>
-</div>
-
-<!-- SIGNUP -->
-<div id="signupPage" class="card hidden">
-<h2>✨ Create Account</h2>
-<p class="sub">Join Kharcha Tracker Cloud</p>
-<input id="signName" placeholder="Full Name">
-<input id="signEmail" placeholder="Email">
-<input id="signPass" type="password" placeholder="Create Password">
-<button class="green" onclick="signup()">Sign Up</button>
-<p class="link" onclick="showLogin()">Already have account? Login</p>
+  <h2>👋 Welcome Back!</h2>
+  <p style="color:#636e72;margin-bottom:10px">Login to your Cloud Expense Tracker</p>
+  <input type="email" id="email" placeholder="Email - test@gmail.com" value="test@gmail.com">
+  <input type="password" id="pass" placeholder="Password - 123456" value="123456">
+  <button onclick="login()">Login</button>
+  <p style="text-align:center;margin-top:10px;color:#636e72;font-size:13px">Demo: test@gmail.com / 123456</p>
 </div>
 
 <!-- MAIN APP -->
-<div id="mainPage" class="card hidden">
-<div class="top"><b>Hi, <span id="userName">User</span> 👋</b><span class="badge">● Cloud Synced</span></div>
-<div class="budget"><small>Remaining Budget</small><h1>₹ <span id="left">4260</span></h1><small>Total ₹5000 | Spent ₹<span id="spent">740</span></small></div>
-<div class="row"><div class="box"><small>🍔 Food</small><b>₹340</b></div><div class="box"><small>🛍️ Shopping</small><b>₹250</b></div><div class="box"><small>✈️ Travel</small><b>₹150</b></div></div>
-<h3 style="font-size:15px;margin:10px 0">Add Expense</h3>
-<input id="title" placeholder="What did you spend on?">
-<input id="amt" type="number" placeholder="Amount ₹">
-<select id="cat"><option>Food</option><option>Shopping</option><option>Travel</option></select>
-<button onclick="addExpense()">+ Add to Cloud</button>
-<h3 style="font-size:15px;margin:15px 0 10px">Recent - From Cloud ☁️</h3>
-<div id="list"></div>
-<button style="background:#fee2e2;color:#dc2626;margin-top:15px" onclick="logout()">Logout</button>
+<div id="mainApp">
+  <div class="card">
+    <h2>💰 Kharcha Tracker</h2>
+    <p id="welcomeText">Hi, User!</p>
+  </div>
+
+  <!-- BUDGET - NOT FIXED, TU TAKSHIL -->
+  <div class="card">
+    <h3>🎯 Set Your Budget</h3>
+    <div class="flex" style="align-items:center">
+      <input type="number" id="budgetInput" placeholder="Budget taka - ex: 10000">
+      <button onclick="setBudget()" style="width:80px;margin:0">Set</button>
+    </div>
+    <div class="flex" style="margin-top:12px">
+      <div class="budget"><small>Total Budget</small><h3>₹<span id="budgetDisplay">0</span></h3></div>
+      <div class="spent"><small>Spent</small><h3>₹<span id="spentDisplay">0</span></h3></div>
+      <div class="left"><small>Left</small><h3>₹<span id="leftDisplay">0</span></h3></div>
+    </div>
+  </div>
+
+  <!-- ADD EXPENSE -->
+  <div class="card">
+    <h3>➕ Add Kharcha</h3>
+    <input type="text" id="expName" placeholder="Kashavar kharcha? ex: Chai">
+    <input type="number" id="expAmount" placeholder="Kiti? ex: 50">
+    <select id="expCat">
+      <option>Food</option><option>Travel</option><option>Shopping</option><option>Other</option>
+    </select>
+    <button onclick="addExpense()">Add Kharcha</button>
+  </div>
+
+  <!-- LIST -->
+  <div class="card">
+    <h3>📋 History</h3>
+    <div id="list"><p style="color:#999;text-align:center">Ajun kharcha nahi!</p></div>
+  </div>
+  <button onclick="logout()" style="background:#636e72">Logout</button>
 </div>
 
 <script>
-let expenses=[{t:'Lunch',a:340,c:'Food'},{t:'T-Shirt',a:250,c:'Shopping'},{t:'Bus Ticket',a:150,c:'Travel'}];
-function showSignup(){loginPage.classList.add('hidden');signupPage.classList.remove('hidden')}
-function showLogin(){signupPage.classList.add('hidden');loginPage.classList.remove('hidden')}
-function signup(){
-  let n=signName.value, e=signEmail.value, p=signPass.value;
-  if(!n||!e||!p) return alert('All fields required');
-  localStorage.setItem('user',JSON.stringify({name:n,email:e,pass:p}));
-  alert('Account Created! Now Login');
-  showLogin();
-}
+let totalBudget = 0;
+let expenses = JSON.parse(localStorage.getItem('myExpenses') || '[]');
+
 function login(){
-  let e=loginEmail.value, p=loginPass.value;
-  let saved=JSON.parse(localStorage.getItem('user')||'{}');
-  if((e=='test@gmail.com'&&p=='123456')||(e==saved.email&&p==saved.pass)){
-    document.getElementById('userName').innerText = saved.name || 'Sanika';
-    loginPage.classList.add('hidden'); mainPage.classList.remove('hidden');
+  let e = document.getElementById('email').value;
+  let p = document.getElementById('pass').value;
+  if(e === 'test@gmail.com' && p === '123456'){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('mainApp').style.display='block';
+    document.getElementById('welcomeText').innerText = 'Hi, ' + e + '!';
+    // Old budget pan load kar
+    let savedBudget = localStorage.getItem('myBudget');
+    if(savedBudget){ totalBudget = Number(savedBudget); document.getElementById('budgetInput').value = totalBudget; }
     render();
-  } else alert('Wrong Email / Password! Try test@gmail.com / 123456');
+  } else { alert('Wrong! Use test@gmail.com / 123456'); }
 }
-function render(){
-  let total=expenses.reduce((s,x)=>s+x.a,0);
-  spent.innerText=total; left.innerText=5000-total;
-  list.innerHTML=expenses.map(x=>`<div class="item"><b>${x.t}<br><small>${x.c}</small></b><b>₹${x.a}</b></div>`).join('');
+function logout(){ document.getElementById('mainApp').style.display='none'; document.getElementById('loginPage').style.display='block'; }
+
+function setBudget(){
+  totalBudget = Number(document.getElementById('budgetInput').value);
+  if(!totalBudget){ alert('Pahila Budget tak!'); return; }
+  localStorage.setItem('myBudget', totalBudget);
+  render();
+  alert('Budget Set Zala: ₹' + totalBudget);
 }
+
 function addExpense(){
-  if(!title.value||!amt.value) return alert('Enter details');
-  expenses.unshift({t:title.value,a:+amt.value,c:cat.value});
-  // Simulating Cloud API + Firebase
-  console.log('Saved to Firebase Cloud:', {t:title.value,a:amt.value});
-  title.value=''; amt.value=''; render(); alert('Saved to Cloud ☁️');
+  let name = document.getElementById('expName').value;
+  let amt = Number(document.getElementById('expAmount').value);
+  let cat = document.getElementById('expCat').value;
+  if(!name || !amt){ alert('Nav ani Amount tak!'); return; }
+  if(totalBudget===0){ alert('Pahila Budget Set kar!'); return; }
+  expenses.unshift({name, amt, cat, date: new Date().toLocaleDateString()});
+  localStorage.setItem('myExpenses', JSON.stringify(expenses));
+  document.getElementById('expName').value=''; document.getElementById('expAmount').value='';
+  render();
 }
-function logout(){ mainPage.classList.add('hidden'); loginPage.classList.remove('hidden'); }
+
+function deleteExp(i){ expenses.splice(i,1); localStorage.setItem('myExpenses', JSON.stringify(expenses)); render(); }
+
+function render(){
+  let spent = expenses.reduce((s,e)=>s+e.amt,0);
+  document.getElementById('budgetDisplay').innerText = totalBudget;
+  document.getElementById('spentDisplay').innerText = spent;
+  document.getElementById('leftDisplay').innerText = totalBudget - spent;
+  let list = document.getElementById('list');
+  if(expenses.length===0){ list.innerHTML='<p style="color:#999;text-align:center">Ajun kharcha nahi!</p>'; return; }
+  list.innerHTML = expenses.map((e,i)=>`<div class="item"><div><b>${e.name}</b><br><small>${e.cat} • ${e.date}</small></div><div><b>₹${e.amt}</b> <button class="del" onclick="deleteExp(${i})">X</button></div></div>`).join('');
+}
 render();
 </script>
 </body>
